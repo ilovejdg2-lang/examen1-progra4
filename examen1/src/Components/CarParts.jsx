@@ -4,6 +4,7 @@ import "./CarParts.css"
 const CarParts = () => {
     const [repuestos, setRepuestos] = useState([]);
     const [visibleItems, setVisibleItems] = useState(10);
+    const [searchTerm, setSearchTerm] = useState("");
 
     useEffect(() => {
         const fetchRepuestos = async () => {
@@ -27,21 +28,40 @@ const CarParts = () => {
         setVisibleItems(prev => prev + 10);
     };
 
-    const repuestosVisibles = repuestos.slice(0, visibleItems);
-    const hayMasItems = repuestos.length > visibleItems;
+    const handleSearchChange = (event) => {
+        setSearchTerm(event.target.value);
+        setVisibleItems(10);
+    };
+
+    const repuestosFiltrados = repuestos.filter((repuesto) => {
+        const nombre = repuesto.articleProductName || "";
+        return nombre.toLowerCase().includes(searchTerm.toLowerCase());
+    });
+
+    const repuestosVisibles = repuestosFiltrados.slice(0, visibleItems);
+    const hayMasItems = repuestosFiltrados.length > visibleItems;
 
     return (
-        <div class="car-parts-inicio" >
+        <div className="car-parts-inicio" >
             <h1>Repuestos de Carro</h1>
-            <div class="repuestos-grid" >
+            <div className="busqueda-container" style={{ marginBottom: '1.5rem' }}>
+                <input
+                    type="text"
+                    placeholder="Buscar por nombre del repuesto"
+                    value={searchTerm}
+                    onChange={handleSearchChange}
+                    className="busqueda-input"
+                />
+            </div>
+            <div className="repuestos-grid" >
                 {repuestosVisibles.map((repuesto, index) => (
-                    <div key={index} class="repuesto-card">
+                    <div key={index} className="repuesto-card">
                         <h3>{repuesto.articleProductName || `Repuesto ${index + 1}`}</h3>
                         <p><strong>Código:</strong> {repuesto.articleNo || 'N/A'}</p>
                         <p><strong>Proveedor:</strong> {repuesto.supplierName || 'N/A'}</p>
                         <p><strong>ID Artículo:</strong> {repuesto.articleId || 'N/A'}</p>
                         {repuesto.s3image && (
-                            <img src={repuesto.s3image} alt={repuesto.articleProductName} class="repuesto-image" />
+                            <img src={repuesto.s3image} alt={repuesto.articleProductName} className="repuesto-image" />
                         )}
                     </div>
                 ))}
@@ -50,7 +70,7 @@ const CarParts = () => {
                 <div style={{ textAlign: 'center', marginTop: '2rem' }}>
                     <button
                         onClick={handleVerMas}
-                       class="ver-mas-button"
+                        className="ver-mas-button"
                     >
                         Ver más
                     </button>
